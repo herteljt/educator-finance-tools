@@ -150,7 +150,7 @@
 <header>
   <div class="header-left">
     <h1>Paths to 55</h1>
-    <div class="subtitle">Educator Finance Tools · v1.09</div>
+    <div class="subtitle">Educator Finance Tools · v1.10</div>
   </div>
   <div class="header-right">
     <a class="back-link" href="index.html">← All Tools</a>
@@ -192,18 +192,18 @@
             <div class="field">
               <label>Employee WRS Contribution</label>
               <div class="slider-row">
-                <input type="range" id="a-ee-range" min="1" max="15" step="0.1" value="7.2" oninput="syncSlider('a-ee')">
-                <input type="number" class="num-edit" id="a-ee-num" value="7.2" oninput="syncNum('a-ee')">
+                <input type="range" id="a-ee-range" min="1" max="15" step="0.05" value="7.25" oninput="syncSlider('a-ee')">
+                <input type="number" class="num-edit" id="a-ee-num" step="0.05" value="7.25" oninput="syncNum('a-ee')">
               </div>
-              <span class="field-note" id="a-ee-display">7.2% — 2026 rate</span>
+              <span class="field-note" id="a-ee-display">7.25% — 2027 rate</span>
             </div>
             <div class="field">
               <label>Employer WRS Contribution</label>
               <div class="slider-row">
-                <input type="range" id="a-er-range" min="1" max="15" step="0.1" value="7.2" oninput="syncSlider('a-er')">
-                <input type="number" class="num-edit" id="a-er-num" value="7.2" oninput="syncNum('a-er')">
+                <input type="range" id="a-er-range" min="1" max="15" step="0.05" value="7.25" oninput="syncSlider('a-er')">
+                <input type="number" class="num-edit" id="a-er-num" step="0.05" value="7.25" oninput="syncNum('a-er')">
               </div>
-              <span class="field-note" id="a-er-display">7.2% — 2026 rate; 2027 rate will be 7.25%</span>
+              <span class="field-note" id="a-er-display">7.25% — 2027 rate</span>
             </div>
             <div class="field">
               <label>Estimated Social Security at 62 (monthly)</label>
@@ -537,7 +537,7 @@
     </div><!-- end body-results -->
 
     <div class="disclaimer">
-      This tool is for educational purposes only. It is not financial advice. WRS pension uses a 1.6% multiplier (general category) and a 3-year final average salary. Person B's 401k requires a <a href="https://fitaxguy.com/retire-on-72t-payments/" target="_blank">72(t) SEPP distribution</a> to access before age 59½. Consult a financial advisor before making retirement decisions. Built by Josh Hertel — <a href="https://personalfinanceforeducators.substack.com" target="_blank">personalfinanceforeducators.substack.com</a>
+      This tool is for educational purposes only. It is not financial advice. WRS pension uses a 1.6% multiplier (general category) and a 3-year final average salary. Person B's 401k requires a <a href="https://fitaxguy.com/retire-on-72t-payments/" target="_blank">72(t) SEPP distribution</a> to access before age 59½. Consult a financial advisor before making retirement decisions. Built by Josh Hertel — <a href="https://www.personalfinanceforeducators.com" target="_blank">personalfinanceforeducators.substack.com</a>
     </div>
   </div>
 
@@ -915,7 +915,7 @@
   // ── Reset ─────────────────────────────────────────────────────────────────
   function resetDefaults() {
     const D = {
-      'a-salary':45000,'a-raise':2.5,'a-ee':7.2,'a-er':7.2,'a-ss':1200,
+      'a-salary':45000,'a-raise':2.5,'a-ee':7.25,'a-er':7.25,'a-ss':1200,
       'b-salary':55000,'b-raise':3.5,'b-ee':4,'b-er':4,'b-ss':1800,
       'start-age':23,'retire-age':55,'return':7.5,'withdrawal':4.7
     };

@@ -489,7 +489,7 @@ button:disabled { opacity: 0.38; cursor: not-allowed; }
 <header>
   <div class="header-left">
     <h1>Handbook Analyzer</h1>
-    <div class="subtitle">Educator Finance Tools · v1.12</div>
+    <div class="subtitle">Educator Finance Tools · v1.13</div>
   </div>
   <div class="header-right">
     <div id="doc-status">No document loaded</div>
@@ -516,7 +516,7 @@ button:disabled { opacity: 0.38; cursor: not-allowed; }
         </ol>
       </div>
       <div class="input-row">
-        <input type="password" id="api-key-input" placeholder="AIzaSy…" autocomplete="off" />
+        <input type="password" id="api-key-input" placeholder="Paste your key" autocomplete="off" />
         <button class="btn-primary" onclick="saveKey()">Save Key</button>
       </div>
       <div class="error-line" id="key-error"></div>
@@ -524,9 +524,8 @@ button:disabled { opacity: 0.38; cursor: not-allowed; }
       <div class="model-row">
         <label>MODEL</label>
         <select id="model-select">
-          <option value="gemini-2.5-flash-lite" selected>gemini-2.5-flash-lite — fastest, most generous free tier (recommended)</option>
-          <option value="gemini-2.5-flash">gemini-2.5-flash — more capable, free tier available</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro — most capable, limited free quota</option>
+          <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (faster, recommended)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash (more capable)</option>
         </select>
       </div>
     </div>
@@ -556,13 +555,14 @@ button:disabled { opacity: 0.38; cursor: not-allowed; }
           <input type="file" id="file-input" accept=".pdf" onchange="handleFileSelect(event)" />
           <div class="dz-icon">📄</div>
           <div class="dz-label" id="dz-label"><strong>Click to upload</strong> or drag and drop</div>
-          <div class="dz-sub" id="dz-sub">PDF only · Processed entirely in your browser</div>
+          <div class="dz-sub" id="dz-sub">PDF only · Sent to Google's Gemini for analysis</div>
         </div>
         <div class="error-line" id="upload-error"></div>
       </div>
 
       <!-- URL Tab -->
       <div class="tab-pane" id="tab-url">
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">The web address is sent to a third-party reader (r.jina.ai) to fetch the page text. That text is then sent to Google's Gemini.</p>
         <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;line-height:1.6;">Paste the URL of a webpage containing the handbook. Works best with publicly accessible pages. If the page requires a login, use the Paste Text tab instead.</p>
         <div class="url-row">
           <input type="text" id="url-input" placeholder="https://www.district.k12.wi.us/employee-handbook" autocomplete="off" oninput="stageUrl()" />
@@ -637,6 +637,7 @@ button:disabled { opacity: 0.38; cursor: not-allowed; }
     <button class="btn-ghost" onclick="resetTool()">↺ Load a different handbook</button>
   </div>
 
+  <p style="font-size:0.75rem;color:#7a7262;text-align:center;padding:8px 16px;">This tool is for educational purposes only. It is not financial advice.</p>
 </main>
 
 <script>
@@ -1103,7 +1104,7 @@ function resetTool() {
   document.getElementById('url-input').value            = '';
   document.getElementById('paste-input').value          = '';
   document.getElementById('dz-label').innerHTML         = '<strong>Click to upload</strong> or drag and drop';
-  document.getElementById('dz-sub').textContent         = 'PDF only · Processed entirely in your browser';
+  document.getElementById('dz-sub').textContent         = "PDF only · Sent to Google's Gemini for analysis";
 
   // Reset header status
   document.getElementById('doc-status').textContent     = 'No document loaded';
@@ -1114,12 +1115,8 @@ function resetTool() {
 
 // ── Gemini API ──
 async function callGemini(prompt) {
-  const { GoogleGenerativeAI } = await import('https://esm.run/@google/generative-ai');
-  const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({
-    model: document.getElementById('model-select').value,
-    generationConfig: { temperature: 0.3, maxOutputTokens: 1500 }
-  });
+  const { GoogleGenAI } = await import('https://esm.run/@google/genai');
+  const ai = new GoogleGenAI({ apiKey });
 
   const parts = [];
   if (pdfBase64) {
@@ -1133,8 +1130,12 @@ async function callGemini(prompt) {
     parts.push({ text: prompt });
   }
 
-  const result = await model.generateContent({ contents: [{ role: 'user', parts }] });
-  const text = result.response.text();
+  const result = await ai.models.generateContent({
+    model: document.getElementById('model-select').value,
+    contents: [{ role: 'user', parts }],
+    config: { maxOutputTokens: 8192 }
+  });
+  const text = result.text;
   if (!text) throw new Error('Empty response from Gemini.');
   return text;
 }

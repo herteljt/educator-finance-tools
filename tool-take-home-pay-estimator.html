@@ -87,7 +87,7 @@ tr.net .row-note{color:var(--green)}
 <header>
   <div class="header-left">
     <h1>Take-Home Pay Estimator</h1>
-    <div class="subtitle">Educator Finance Tools · v1.0</div>
+    <div class="subtitle">Educator Finance Tools · v1.01</div>
   </div>
   <div class="header-right">
     <a class="back-link" href="index.html">← All Tools</a>
@@ -97,7 +97,10 @@ tr.net .row-note{color:var(--green)}
   <div class="panel">
     <div class="panel-header"><span class="step-badge">STEP 1</span><h2>Your Pay</h2></div>
     <div class="panel-body">
-      <p class="note">Enter your <strong>gross salary</strong>: the yearly amount in your contract, before anything is taken out. This tool uses 2026 tax rules for Wisconsin educators.</p>
+      <p class="note">Enter your <strong>gross salary</strong>: the yearly amount in your contract, before anything is taken out. This tool is for Wisconsin educators.</p>
+      <div class="field"><label for="year">Tax year</label>
+        <select id="year" onchange="onYear()"><option value="2027" selected>2027 (paychecks in calendar year 2027)</option><option value="2026">2026</option></select>
+        <div class="hint" id="year-note"></div></div>
       <div class="grid">
         <div class="field"><label for="salary">Annual gross salary ($)</label><input type="number" id="salary" min="0" step="any" inputmode="decimal" placeholder="e.g. 52000"></div>
         <div class="field"><label for="filing">Filing status</label>
@@ -128,8 +131,8 @@ tr.net .row-note{color:var(--green)}
       <div class="grid">
         <div class="field">
           <label for="wrs-rate">WRS employee contribution (% of salary)</label>
-          <input type="number" id="wrs-rate" min="0" max="25" step="0.01" inputmode="decimal" value="7.2">
-          <div class="hint">WRS is the Wisconsin Retirement System, the state pension. It is required. The 2026 employee rate is 7.2% (7.25% in 2027).</div>
+          <input type="number" id="wrs-rate" min="0" max="25" step="0.01" inputmode="decimal" value="7.25">
+          <div class="hint">WRS is the Wisconsin Retirement System, the state pension. It is required. The employee rate is 7.2% in 2026 and 7.25% in 2027.</div>
         </div>
         <div class="field">
           <label for="health">Health insurance, your share ($ per paycheck)</label>
@@ -146,9 +149,9 @@ tr.net .row-note{color:var(--green)}
     <div class="panel-body">
       <div class="grid">
         <div class="field"><label for="hfsa">Health FSA ($ per year)</label><input type="number" id="hfsa" min="0" step="any" inputmode="decimal" value="0">
-          <div class="hint">Pre-tax money for medical costs. 2026 limit: $3,400. Many plans are use-it-or-lose-it.</div></div>
+          <div class="hint">Pre-tax money for medical costs. <span id="lim-hfsa"></span> Many plans are use-it-or-lose-it.</div></div>
         <div class="field"><label for="dcfsa">Dependent care FSA ($ per year)</label><input type="number" id="dcfsa" min="0" step="any" inputmode="decimal" value="0">
-          <div class="hint">Only for child care or dependent adult care. 2026 limit: $7,500.</div></div>
+          <div class="hint">Only for child care or dependent adult care. <span id="lim-dcfsa"></span></div></div>
       </div>
       <hr class="divider">
       <div class="sub-title">Supplemental retirement savings (403(b) or 457(b))</div>
@@ -160,7 +163,7 @@ tr.net .row-note{color:var(--green)}
       </div>
       <div class="field"><label for="supp-type">Type</label>
         <select id="supp-type"><option value="trad">Traditional (before tax)</option><option value="roth">Roth (after tax)</option></select>
-        <div class="hint">2026 limit: $24,500 per year for a 403(b), and a separate $24,500 for a 457(b).</div></div>
+        <div class="hint"><span id="lim-defer"></span></div></div>
     </div>
   </div>
 
@@ -189,7 +192,7 @@ tr.net .row-note{color:var(--green)}
   <div class="panel">
     <div class="panel-header"><h2>About This Estimate</h2></div>
     <div class="panel-body disclaimer">
-      This is a planning estimate, not tax advice. It uses 2026 federal and Wisconsin rules and your yearly totals, so actual withholding will differ depending on your W-4 and WT-4. It does not include:
+      This tool is for educational purposes only. It is not financial advice. This is a planning estimate, not tax advice. It uses the federal and Wisconsin rules for the tax year you choose (see the note in Step 1) and your yearly totals, so actual withholding will differ depending on your W-4 and WT-4. It does not include:
       <ul>
         <li>Tax credits (child tax credit, earned income credit, saver’s credit, and others)</li>
         <li>Itemized deductions, or income other than this salary (a spouse’s pay, a side job)</li>
@@ -201,20 +204,27 @@ tr.net .row-note{color:var(--green)}
 </main>
 
 <script>
-/* 2026 figures: IRS inflation adjustments, WI DOR Form 1-ES, WI ETF WRS rates. Update yearly. */
-const TAX={
-  federal:{std:{single:16100,mfj:32200},brackets:{
-    single:[[12400,.10],[50400,.12],[105700,.22],[201750,.24],[256225,.32],[640600,.35],[Infinity,.37]],
-    mfj:[[24800,.10],[100800,.12],[211400,.22],[403550,.24],[512450,.32],[768700,.35],[Infinity,.37]]}},
-  wi:{exemption:{single:700,mfj:1400},brackets:{
+/* Update yearly. Federal: IRS Rev. Proc. and retirement limit notice. Social Security wage base: SSA.
+   Wisconsin: DOR Form 1-ES. WRS: ETF. 2027 Wisconsin figures are carried over from 2026 until DOR publishes them. */
+const WI={exemption:{single:700,mfj:1400},brackets:{
     single:[[15110,.035],[51950,.044],[332720,.053],[Infinity,.0765]],
     mfj:[[20150,.035],[69260,.044],[443630,.053],[Infinity,.0765]]},
     std(s,i){
       if(s==='single'){if(i<=20119)return 13960;if(i<=136453)return Math.max(0,13960-.12*(i-20120));return 0}
-      if(i<=29039)return 25840;if(i<=159690)return Math.max(0,25840-.19778*(i-29040));return 0}},
-  fica:{ss:.062,base:184500,med:.0145,addl:.009,addlAt:{single:200000,mfj:250000}},
-  lim:{hfsa:3400,dcfsa:7500,defer:24500},wrs:7.2
+      if(i<=29039)return 25840;if(i<=159690)return Math.max(0,25840-.19778*(i-29040));return 0}};
+const YEARS={
+  2026:{federal:{std:{single:16100,mfj:32200},brackets:{
+    single:[[12400,.10],[50400,.12],[105700,.22],[201750,.24],[256225,.32],[640600,.35],[Infinity,.37]],
+    mfj:[[24800,.10],[100800,.12],[211400,.22],[403550,.24],[512450,.32],[768700,.35],[Infinity,.37]]}},
+    wi:WI,fica:{ss:.062,base:184500,med:.0145,addl:.009,addlAt:{single:200000,mfj:250000}},
+    lim:{hfsa:3400,dcfsa:7500,defer:24500},wrs:7.2},
+  2027:{federal:{std:{single:16600,mfj:33200},brackets:{
+    single:[[12800,.10],[52025,.12],[109125,.22],[208325,.24],[264550,.32],[661375,.35],[Infinity,.37]],
+    mfj:[[25600,.10],[104050,.12],[218250,.22],[416650,.24],[529100,.32],[793650,.35],[Infinity,.37]]}},
+    wi:WI,fica:{ss:.062,base:192300,med:.0145,addl:.009,addlAt:{single:200000,mfj:250000}},
+    lim:{hfsa:3500,dcfsa:7500,defer:25500},wrs:7.25}
 };
+let year='2027',TAX=YEARS[year];
 let done=false;
 const $=id=>document.getElementById(id);
 const f0=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
@@ -225,6 +235,14 @@ const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
 function btax(inc,br){let t=0,prev=0;for(const[u,r]of br){if(inc>prev)t+=(Math.min(inc,u)-prev)*r;prev=u;if(inc<=u)break}return t}
 function checks(){const v=$('schedule').value;if(v==='custom'){const n=parseInt($('custom-checks').value,10);return n>=1&&n<=52?n:0}return parseInt(v,10)}
 function onSched(){$('custom-wrap').hidden=$('schedule').value!=='custom'}
+function onYear(){
+  const old=TAX.wrs;year=$('year').value;TAX=YEARS[year];
+  if(parseFloat($('wrs-rate').value)===old)$('wrs-rate').value=TAX.wrs;
+  $('year-note').textContent=year==='2027'?'Federal, Social Security, and WRS figures are for 2027. Wisconsin has not published 2027 tax figures yet, so 2026 Wisconsin figures are used.':'Uses 2026 figures.';
+  $('lim-hfsa').textContent=year+' limit: '+f0(TAX.lim.hfsa)+'.';
+  $('lim-dcfsa').textContent=year+' limit: '+f0(TAX.lim.dcfsa)+'.';
+  $('lim-defer').textContent=year+' limit: '+f0(TAX.lim.defer)+' per year for a 403(b), and a separate '+f0(TAX.lim.defer)+' for a 457(b).';
+}
 function onSupp(){$('supp-label').textContent=$('supp-mode').value==='pct'?'Percent of salary (%)':'Dollars per paycheck ($)'}
 function addOther(){
   const r=document.createElement('div');r.className='other-row';
@@ -233,7 +251,7 @@ function addOther(){
 }
 function resetAll(){
   ['salary','custom-checks'].forEach(i=>$(i).value='');
-  $('filing').value='single';$('schedule').value='24';$('wrs-rate').value=TAX.wrs;
+  $('year').value='2027';onYear();$('filing').value='single';$('schedule').value='24';$('wrs-rate').value=TAX.wrs;
   ['health','hfsa','dcfsa','supp-value'].forEach(i=>$(i).value=0);
   $('health-pretax').checked=true;$('supp-mode').value='pct';$('supp-type').value='trad';
   $('other-list').innerHTML='';$('calc-error').textContent='';$('results').hidden=true;done=false;onSched();onSupp();
@@ -262,10 +280,10 @@ function calculate(btn){
   const taxes=fed+wi+ss+med;
   const out=taxes+wrs+sAnn+health+hfsa+dcfsa+oPre+oPost, net=gross-out;
   const w=[];
-  if(hfsa>TAX.lim.hfsa)w.push('Health FSA is above the 2026 IRS limit of '+f0(TAX.lim.hfsa)+'.');
-  if(dcfsa>TAX.lim.dcfsa)w.push('Dependent care FSA is above the 2026 IRS limit of '+f0(TAX.lim.dcfsa)+'.');
+  if(hfsa>TAX.lim.hfsa)w.push('Health FSA is above the '+year+' IRS limit of '+f0(TAX.lim.hfsa)+'.');
+  if(dcfsa>TAX.lim.dcfsa)w.push('Dependent care FSA is above the '+year+' IRS limit of '+f0(TAX.lim.dcfsa)+'.');
   if(sAnn>TAX.lim.defer)w.push('Supplemental retirement is above the '+f0(TAX.lim.defer)+' limit for a single 403(b) or 457(b).');
-  if(wrsRate>12)w.push('The WRS rate looks high. The 2026 employee rate for teachers is 7.2%.');
+  if(wrsRate>12)w.push('The WRS rate looks high. The '+year+' employee rate for teachers is '+TAX.wrs+'%.');
   if(net<=0)w.push('These deductions leave no take-home pay. Check that amounts are entered per paycheck, not per year.');
   render({gross,n,st,wrs,sAnn,roth,health,hPre,hfsa,dcfsa,oPre,oPost,ss,med,fed,wi,taxes,out,net,w});
   done=true;$('results').hidden=false;
@@ -283,7 +301,7 @@ function render(r){
   h+='<div class="table-wrap"><table><thead><tr><th>Item</th><th>Per year</th><th>Per paycheck</th><th>Avg per month</th></tr></thead><tbody>';
   h+=row('Gross salary',r.gross,'Your pay before anything is taken out.','total');
   h+=grp('Taxes');
-  h+=row('Federal income tax',r.fed,'2026 brackets and the '+f0(TAX.federal.std[r.st])+' standard deduction. Before-tax items lower the amount taxed. No credits included.');
+  h+=row('Federal income tax',r.fed,year+' brackets and the '+f0(TAX.federal.std[r.st])+' standard deduction. Before-tax items lower the amount taxed. No credits included.');
   h+=row('Wisconsin income tax',r.wi,'Wisconsin has its own standard deduction, which shrinks as income rises, plus a '+f0(TAX.wi.exemption[r.st])+' exemption.');
   h+=row('Social Security (6.2%)',r.ss,'Charged on pay up to '+f0(TAX.fica.base)+'. WRS and 403(b) do not reduce it. Health premiums and FSAs do.');
   h+=row('Medicare (1.45%)',r.med,'Social Security and Medicare together are called FICA.');
@@ -308,7 +326,7 @@ function render(r){
 }
 document.addEventListener('input',()=>{if(done)calculate(false)});
 document.addEventListener('change',()=>{if(done)calculate(false)});
-onSched();onSupp();
+onSched();onSupp();onYear();
 </script>
 </body>
 </html>
