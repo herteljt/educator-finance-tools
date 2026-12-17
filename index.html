@@ -47,6 +47,7 @@ footer { border-top:1px solid var(--border); padding:20px 24px; }
 footer p, footer a { font-size:0.75rem; color:var(--muted); }
 .site-note { margin-top:6px; font-size:0.8rem; color:var(--muted); }
 .site-note a { color:var(--accent); text-decoration:none; }
+.group-head { margin-top:32px; font-size:0.8rem; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:var(--accent); }
 </style>
 </head>
 <body>
@@ -101,18 +102,33 @@ async function loadTools() {
     const tools = await res.json();
     if (!tools.length) { grid.innerHTML = '<div class="state-msg">No tools yet.</div>'; return; }
     grid.innerHTML = '';
-    tools.forEach((tool, i) => {
-      const a = document.createElement('a');
-      a.href = tool.file;
-      a.className = 'card';
-      a.style.animationDelay = (i * 70) + 'ms';
-      a.innerHTML =
-        `<div class="card-icon">${tool.icon || '🔧'}</div>` +
-        `<div class="card-name">${esc(tool.name)}</div>` +
-        `<div class="card-desc">${esc(tool.description)}</div>` +
-        (tool.tags?.length ? `<div class="card-tags">${tool.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>` : '') +
-        `<div class="card-cta">Open tool →</div>`;
-      grid.appendChild(a);
+    // Add each new tool file to a group here. Unlisted tools show under "More tools".
+    const groups = [
+      ['Pay and salary', ['tool-take-home-pay-estimator.html', 'tool-salary-analyzer.html']],
+      ['Benefits and retirement', ['tool-handbook-analyzer.html', 'tool-wrs-retirement-estimator.html', 'tool-paths-to-55.html']],
+      ['Debt and scholarships', ['tool-debt-projector.html', 'tool-scholarship-estimator.html']]
+    ];
+    const listed = groups.flatMap(g => g[1]);
+    groups.push(['More tools', tools.map(t => t.file).filter(f => !listed.includes(f))]);
+    groups.forEach(([title, files]) => {
+      const found = files.map(f => tools.find(t => t.file === f)).filter(Boolean);
+      if (!found.length) return;
+      const h = document.createElement('h3');
+      h.className = 'group-head';
+      h.textContent = title;
+      grid.appendChild(h);
+      found.forEach(tool => {
+        const a = document.createElement('a');
+        a.href = tool.file;
+        a.className = 'card';
+        a.innerHTML =
+          `<div class="card-icon">${tool.icon || '🔧'}</div>` +
+          `<div class="card-name">${esc(tool.name)}</div>` +
+          `<div class="card-desc">${esc(tool.description)}</div>` +
+          (tool.tags?.length ? `<div class="card-tags">${tool.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>` : '') +
+          `<div class="card-cta">Open tool →</div>`;
+        grid.appendChild(a);
+      });
     });
     countEl.textContent = tools.length + ' tool' + (tools.length !== 1 ? 's' : '');
   } catch {
