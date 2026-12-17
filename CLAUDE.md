@@ -2,22 +2,22 @@
 
 ## What This Project Is
 
-A collection of free, browser-based tools to help K–12 teachers understand their salary, benefits, and financial options. Built by Josh Hertel as part of the Personal Finance for Educators project at https://personalfinanceforeducators.substack.com
+A collection of free, browser-based tools to help K–12 teachers understand their salary, benefits, and financial options. Built by Josh Hertel as part of the Personal Finance for Educators project at https://www.personalfinanceforeducators.com
 
 Tools live in the GitHub repo: https://github.com/herteljt/educator-finance-tools
-Deployed at: https://herteljt.github.io/educator-finance-tools
+Deployed at: https://tools.personalfinanceforeducators.com
 
 ## When Asked to Build a Tool
 
-Build a single self-contained HTML file. No frameworks, no build steps, no dependencies except Google Fonts and (if the tool needs AI) the Google Gemini SDK loaded via `https://esm.run/@google/generative-ai`. The file must work when opened from a local HTTP server or GitHub Pages.
+Build a single self-contained HTML file. No frameworks, no build steps, no dependencies except Google Fonts and (if the tool needs AI) the Google Gen AI SDK loaded via `https://esm.run/@google/genai`. The file must work when opened from a local HTTP server or GitHub Pages.
 
-Name the file `tool-[short-name].html` (e.g. `tool-salary-calculator.html`, `tool-retirement-estimator.html`).
+Name the file `tool-[short-name].html` (e.g. `tool-salary-calculator.html`).
 
 ---
 
 ## Required Meta Tags
 
-Every tool must include these four meta tags in `<head>`. They are read by the GitHub Action that auto-updates `tools.json` and the homepage.
+Every tool must include these four meta tags in `<head>`. A GitHub Action reads them to update `tools.json`, which the homepage displays.
 
 ```html
 <meta name="tool-name" content="Tool Name Here">
@@ -30,7 +30,7 @@ Every tool must include these four meta tags in `<head>`. They are read by the G
 
 ## Required Header Structure
 
-Every tool uses this exact header. Replace TOOL NAME and VERSION as appropriate. Start at v1.0 and increment by 0.01 for each update.
+Every tool uses this exact header. Replace Tool Name and version as appropriate.
 
 ```html
 <header>
@@ -45,6 +45,13 @@ Every tool uses this exact header. Replace TOOL NAME and VERSION as appropriate.
 ```
 
 If the tool has a document/file status indicator, add `<div id="doc-status">No document loaded</div>` inside `.header-right` before the back link.
+
+---
+
+## Privacy and Disclaimer
+
+- Privacy wording must state exactly what is sent off the device and to whom. Never say a tool runs entirely in the browser if anything is sent elsewhere.
+- Every tool includes this line at the bottom of the page: "This tool is for educational purposes only. It is not financial advice."
 
 ---
 
@@ -75,37 +82,13 @@ If the tool has a document/file status indicator, add `<div id="doc-status">No d
 
 ### Layout
 ```css
-body {
-  font-family: 'Lora', Georgia, serif;
-  background: var(--paper);
-  color: var(--ink);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  max-width: 820px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 28px 24px 60px;
-  gap: 20px;
-}
+body { font-family: 'Lora', Georgia, serif; background: var(--paper); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; display: flex; flex-direction: column; max-width: 820px; width: 100%; margin: 0 auto; padding: 28px 24px 60px; gap: 20px; }
 ```
 
 ### Header CSS
 ```css
-header {
-  background: var(--ink);
-  padding: 14px 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 3px solid var(--accent);
-  flex-shrink: 0;
-}
+header { background: var(--ink); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--accent); flex-shrink: 0; }
 .header-left { display: flex; flex-direction: column; gap: 2px; }
 header h1 { color: var(--paper); font-size: 1.1rem; font-weight: 600; letter-spacing: 0.02em; }
 .subtitle { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: #5a5a7a; letter-spacing: 0.1em; text-transform: uppercase; }
@@ -115,8 +98,6 @@ header h1 { color: var(--paper); font-size: 1.1rem; font-weight: 600; letter-spa
 ```
 
 ### Panels
-Content is organized into panels with a labeled header.
-
 ```css
 .panel { background: var(--white); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
 .panel-header { background: var(--cream); border-bottom: 1px solid var(--border); padding: 11px 20px; display: flex; align-items: center; gap: 10px; }
@@ -150,23 +131,13 @@ button:disabled { opacity: 0.38; cursor: not-allowed; }
 .btn-ghost:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
 ```
 
-- `btn-primary` — dark background, main actions
-- `btn-accent` — red, primary CTA (submit, analyze, calculate)
-- `btn-ghost` — outlined, secondary actions (reset, back)
+- `btn-primary`: dark background, main actions
+- `btn-accent`: red, primary action (submit, analyze, calculate)
+- `btn-ghost`: outlined, secondary actions (reset, back)
 
 ### Inputs
 ```css
-input[type="text"], input[type="number"], input[type="password"], textarea {
-  font-family: 'DM Mono', monospace;
-  font-size: 0.82rem;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  background: var(--paper);
-  color: var(--ink);
-  outline: none;
-  transition: border-color 0.15s;
-}
+input[type="text"], input[type="number"], input[type="password"], textarea { font-family: 'DM Mono', monospace; font-size: 0.82rem; padding: 10px 14px; border: 1px solid var(--border); border-radius: 3px; background: var(--paper); color: var(--ink); outline: none; transition: border-color 0.15s; }
 input:focus, textarea:focus { border-color: var(--ink); }
 ```
 
@@ -193,32 +164,25 @@ input:focus, textarea:focus { border-color: var(--ink); }
 
 ## Tools That Use the Gemini API
 
-Some tools use Google Gemini AI for analysis or Q&A. Use this pattern:
-
 ```javascript
 async function callGemini(prompt, pdfBase64 = null) {
-  const { GoogleGenerativeAI } = await import('https://esm.run/@google/generative-ai');
-  const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({
-    model: document.getElementById('model-select').value,
-    generationConfig: { temperature: 0.3, maxOutputTokens: 1500 }
-  });
-
+  const { GoogleGenAI } = await import('https://esm.run/@google/genai');
+  const ai = new GoogleGenAI({ apiKey });
   const parts = [];
-  if (pdfBase64) {
-    parts.push({ inlineData: { mimeType: 'application/pdf', data: pdfBase64 } });
-  }
+  if (pdfBase64) parts.push({ inlineData: { mimeType: 'application/pdf', data: pdfBase64 } });
   parts.push({ text: prompt });
-
-  const result = await model.generateContent({ contents: [{ role: 'user', parts }] });
-  const text = result.response.text();
-  if (!text) throw new Error('Empty response from Gemini.');
-  return text;
+  const result = await ai.models.generateContent({
+    model: document.getElementById('model-select').value,
+    contents: [{ role: 'user', parts }],
+    config: { maxOutputTokens: 8192 }
+  });
+  if (!result.text) throw new Error('Empty response from Gemini.');
+  return result.text;
 }
 ```
 
 ### API Key UI Pattern
-Always use this Step 1 panel for API key entry. The key validation checks for `AIza` prefix and minimum length. Enabling the action button happens in `saveKey()` if a file/input is already ready, and in the file/input handler if the key is already set.
+Always use this Step 1 panel for API key entry. Validation checks minimum length only, not a prefix. Enable the action button in `saveKey()` if the input is already ready, and in the file/input handler if the key is already set.
 
 ```html
 <div class="panel">
@@ -228,16 +192,16 @@ Always use this Step 1 panel for API key entry. The key validation checks for `A
   </div>
   <div class="panel-body">
     <div class="key-instructions">
-      <p>Free tier available — no credit card needed.</p>
+      <p>Free tier available, no credit card needed.</p>
       <ol>
         <li>Go to <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com/app/apikey</a></li>
         <li>Sign in with any Google account</li>
         <li>Click <strong>Create API key</strong> and copy it</li>
-        <li>Paste it below — stored in this browser tab only</li>
+        <li>Paste it below. It is kept in this browser tab only and sent to Google with each request.</li>
       </ol>
     </div>
     <div class="input-row">
-      <input type="password" id="api-key-input" placeholder="AIzaSy…" autocomplete="off" />
+      <input type="password" id="api-key-input" placeholder="Paste your key" autocomplete="off" />
       <button class="btn-primary" onclick="saveKey()">Save Key</button>
     </div>
     <div class="error-line" id="key-error"></div>
@@ -245,9 +209,8 @@ Always use this Step 1 panel for API key entry. The key validation checks for `A
     <div class="model-row">
       <label style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);white-space:nowrap;letter-spacing:0.04em;">MODEL</label>
       <select id="model-select" style="flex:1;font-family:'DM Mono',monospace;font-size:0.78rem;padding:9px 12px;border:1px solid var(--border);border-radius:3px;background:var(--paper);color:var(--ink);outline:none;cursor:pointer;">
-        <option value="gemini-2.5-flash-lite" selected>gemini-2.5-flash-lite — fastest, most generous free tier (recommended)</option>
-        <option value="gemini-2.5-flash">gemini-2.5-flash — more capable, free tier available</option>
-        <option value="gemini-2.5-pro">gemini-2.5-pro — most capable, limited free quota</option>
+        <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (faster, recommended)</option>
+        <option value="gemini-3.8-flash">gemini-3.8-flash (more capable)</option>
       </select>
     </div>
   </div>
@@ -264,17 +227,15 @@ function saveKey() {
   errEl.textContent = '';
   okEl.textContent  = '';
   if (!val) { errEl.textContent = 'Please paste your API key.'; return; }
-  if (!val.startsWith('AIza')) { errEl.textContent = 'Key should start with "AIza". Copy it directly from Google AI Studio.'; return; }
-  if (val.length < 20) { errEl.textContent = 'That key looks too short — make sure you copied the full key.'; return; }
+  if (val.length < 20) { errEl.textContent = 'That key looks too short. Make sure you copied the full key.'; return; }
   apiKey = val;
   input.value = '●'.repeat(16);
   okEl.textContent = '✓ Key saved.';
-  // Enable action button if inputs are already ready
   checkReady();
 }
 ```
 
-Use a `checkReady()` function to enable the primary action button only when all required inputs are present (key + any required user inputs).
+Use a `checkReady()` function to enable the primary action button only when all required inputs are present.
 
 ---
 
@@ -288,45 +249,48 @@ Use a `checkReady()` function to enable the primary action button only when all 
 
 ## Existing Tools
 
-| File | Name | Description |
-|------|------|-------------|
-| `tool-handbook-analyzer.html` | Handbook Analyzer | Upload a district handbook PDF, get a structured summary and Q&A chat using Gemini AI |
-
----
+See `tools.json` in the repo for the current list.
 
 ## Repo Structure
 
 ```
 educator-finance-tools/
-├── index.html                          # Homepage — reads tools.json, renders cards
-├── tools.json                          # Auto-updated by GitHub Action
-├── tool-handbook-analyzer.html         # Tool files named tool-*.html
-├── tool-[next-tool].html
-└── .github/
-    └── workflows/
-        └── update-tools.yml            # Scans tool-*.html, rebuilds tools.json on push
+├── index.html           # Homepage: reads tools.json and groups the tools
+├── tools.json           # Auto-updated by GitHub Action
+├── tool-*.html          # One file per tool
+├── CNAME                # Custom domain, do not delete
+├── CLAUDE.md
+├── README.md
+└── .github/workflows/
+    └── update-tools.yml # Rebuilds tools.json on push
 ```
-
-The GitHub Action reads these meta tags from each `tool-*.html` to populate `tools.json`:
-- `tool-name`
-- `tool-description`
-- `tool-icon`
-- `tool-tags`
 
 ---
 
-## Audience & Tone
+## Audience and Tone
 
-Tools are for K–12 teachers, often not financially sophisticated. Use plain language. Avoid jargon. If a concept needs explaining (e.g. 403(b), FMLA), add a brief plain-English note inline. Forms should be forgiving — show helpful error messages, not just validation failures.
+Tools are for K–12 teachers, often not financially sophisticated. Use plain language. Avoid jargon. If a concept needs explaining (e.g. 403(b), FMLA), add a brief plain-English note inline. Forms should be forgiving, with helpful error messages.
 
 ---
 
 ## What to Do When Asked to "Build a Tool"
 
 1. Confirm the tool name and purpose
-2. Ask any clarifying questions needed (what inputs, what outputs, does it need AI?)
-3. Build a single `tool-[name].html` file following all conventions above
+2. Ask any clarifying questions (inputs, outputs, does it need AI?)
+3. Build a single `tool-[short-name].html` file following all conventions above
 4. Include all four meta tags
 5. Use the standard header with correct version
-6. Follow the design system exactly — same fonts, colors, panel structure, button styles
-7. Name the file `tool-[short-name].html`
+6. Follow the design system: same fonts, colors, panel structure, button styles
+7. Include the disclaimer and accurate privacy wording
+8. Update the homepage (below)
+
+## Updating the Homepage When Adding a Tool
+
+Whenever you generate a new tool, also deliver an updated `index.html`.
+
+1. Start from the current `index.html` in the GitHub repo, not from memory or an earlier chat.
+2. Add the new filename to the right group in the `groups` list: Pay and salary, Benefits and retirement, or Debt and scholarships.
+3. If none of them fits, ask me before creating a new group.
+4. Change nothing else in the file unless I ask.
+5. Deliver both files and remind me to upload both.
+6. Give me the matching line to add to the Substack tools page.
